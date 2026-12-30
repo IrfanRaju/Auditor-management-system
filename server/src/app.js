@@ -21,6 +21,7 @@ function createApp() {
   app.use('/api/workers', auth, requireAdmin, require('./routes/workers'));
   app.use('/api/assignments', require('./routes/assignments'));
   app.use('/api/reports', require('./routes/reports'));
+  app.use('/api/nlp', require('./routes/nlp'));
   app.use('/api/whatsapp', auth, requireAdmin, require('./routes/whatsapp'));
 
   app.use('/api', (req, res) => res.status(404).json({ message: 'Not found' }));

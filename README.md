@@ -9,6 +9,7 @@ A full-stack starter system for managing workers, daily auditor assignments, adm
 
 ## Requirements
 - Node.js 20+
+- Python 3.10+ (for the NLP service)
 - MongoDB local instance or MongoDB Atlas connection string
 - Meta WhatsApp Cloud API credentials to send real messages
 
@@ -23,13 +24,22 @@ A full-stack starter system for managing workers, daily auditor assignments, adm
    npm run install:all
    ```
 4. Copy `server/.env.example` to `server/.env` and fill in `MONGODB_URI` and `JWT_SECRET`.
-5. Start both apps:
+5. Set up the NLP service once:
    ```powershell
+   python -m venv nlp-service\.venv
+   .\nlp-service\.venv\Scripts\Activate.ps1
+   pip install -r nlp-service\requirements.txt
+   ```
+6. Start the server, client, and NLP service:
+   ```powershell
+   # Keep the NLP virtual environment activated in this terminal.
    npm run dev
    ```
-6. Open `http://localhost:5173`.
+7. Open `http://localhost:5173` and select **AI Assistant** from the admin navigation.
 
-The server runs on `http://localhost:5000`.
+The server runs on `http://localhost:5000`. The NLP service runs on `http://127.0.0.1:8000`; set `NLP_SERVICE_URL` in `server/.env` if it runs elsewhere.
+
+The NLP service must also be deployed separately for production. Configure `NLP_SERVICE_URL` to its reachable HTTPS URL in the server environment.
 
 ## Theme preferences
 Choose **Light**, **Dark**, or **Auto** from the theme selector. The choice is saved in this browser; Auto follows the operating system's appearance preference.
@@ -65,6 +75,7 @@ The repository includes Vercel configuration for the client and Express API. In 
 - `MONGODB_URI`: a production MongoDB connection string (for example, MongoDB Atlas)
 - `JWT_SECRET`: a strong, unique secret
 - `CLIENT_URL`: the deployed application origin
+- `NLP_SERVICE_URL`: the deployed NLP service URL (the Python service must be hosted separately)
 - WhatsApp variables from the setup section, if real notifications are required
 
 Configure MongoDB network access for the deployment, then deploy from the Vercel dashboard or CLI. Do not use the local MongoDB URI or commit `server/.env`.
@@ -80,6 +91,7 @@ Configure MongoDB network access for the deployment, then deploy from the Vercel
 - Admin and Auditor roles with protected API routes
 - Worker CRUD and activation/deactivation
 - Daily assignments with date, time, location, brand, and status
+- Admin AI Assistant for natural-language assignment previews and MongoDB-backed assignment questions
 - WhatsApp notification attempt on create/update/cancel
 - Admin-entered daily scanning reports
 - Separate scanning reports by date and brand, with date and brand filters

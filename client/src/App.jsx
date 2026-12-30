@@ -9,6 +9,7 @@ import Reports from './pages/Reports.jsx';
 import WhatsApp from './pages/WhatsApp.jsx';
 import Settings from './pages/Settings.jsx';
 import Portal from './pages/Portal.jsx';
+import AIAssistant from './pages/AIAssistant.jsx';
 
 export default function App() {
   const { user, loading } = useAuth();
@@ -33,6 +34,7 @@ export default function App() {
         <Route path="/workers" element={<Workers />} />
         <Route path="/assignments" element={<Assignments />} />
         <Route path="/reports" element={<Reports />} />
+        <Route path="/ai-assistant" element={<AIAssistant />} />
         <Route path="/whatsapp" element={<WhatsApp />} />
         <Route path="/settings" element={<Settings />} />
         <Route path="*" element={<Navigate to="/" replace />} />

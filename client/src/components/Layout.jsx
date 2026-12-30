@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom';
-import { LayoutDashboard, Users, ClipboardList, ScanLine, MessageCircle, Settings, LogOut, Sun, Moon, Monitor, ShieldCheck } from 'lucide-react';
+import { LayoutDashboard, Users, ClipboardList, ScanLine, MessageCircle, Settings, LogOut, Sun, Moon, Monitor, ShieldCheck, Bot } from 'lucide-react';
 import { useAuth } from '../auth.jsx';
 import { useTheme } from '../theme.jsx';
 
@@ -8,6 +8,7 @@ const adminNav = [
   { to: '/workers', label: 'Manage Workers', icon: Users },
   { to: '/assignments', label: 'Daily Assignments', icon: ClipboardList },
   { to: '/reports', label: 'Scanning Reports', icon: ScanLine },
+  { to: '/ai-assistant', label: 'AI Assistant', icon: Bot },
   { to: '/whatsapp', label: 'WhatsApp', icon: MessageCircle },
   { to: '/settings', label: 'Settings', icon: Settings },
 ];
