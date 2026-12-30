@@ -28,6 +28,26 @@ class NlpServiceTests(unittest.TestCase):
         self.assertEqual(result["time"], "10:00")
         self.assertIsNotNone(result["date"])
 
+    def test_does_not_match_auditor_name_inside_hyphenated_name(self):
+        result = extract_assignment(
+            AssignmentRequest(
+                text="Imran-Ali goes to giga mal at 9:30 on 31/12/2026.",
+                auditors=[Person(id="auditor-1", name="Ali")],
+            )
+        )
+
+        self.assertIsNone(result["auditor"])
+
+    def test_matches_full_name_with_hyphenated_separator(self):
+        result = extract_assignment(
+            AssignmentRequest(
+                text="Imran-Ali goes to giga mal at 9:30 on 31/12/2026.",
+                auditors=[Person(id="auditor-1", name="Imran Ali")],
+            )
+        )
+
+        self.assertEqual(result["auditor"], {"id": "auditor-1", "name": "Imran Ali"})
+
 
 if __name__ == "__main__":
     unittest.main()

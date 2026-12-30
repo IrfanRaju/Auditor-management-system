@@ -35,7 +35,7 @@ A full-stack starter system for managing workers, daily auditor assignments, adm
    ```
 7. Open `http://localhost:5173` and select **AI Assistant** from the admin navigation.
 
-The server runs on `http://localhost:5000`. The NLP service runs on `http://127.0.0.1:8000`; its launcher automatically uses `nlp-service/.venv` without requiring environment activation. Set `NLP_SERVICE_URL` in `server/.env` if it runs elsewhere.
+The server runs on `http://localhost:5000`. The NLP service runs on `http://127.0.0.1:8001`; its launcher automatically uses `nlp-service/.venv` without requiring environment activation. Set `NLP_SERVICE_URL` in `server/.env` if it runs elsewhere.
 
 The NLP service must also be deployed separately for production. Configure `NLP_SERVICE_URL` to its reachable HTTPS URL in the server environment.
 

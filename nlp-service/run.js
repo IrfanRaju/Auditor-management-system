@@ -6,7 +6,7 @@ const venvPython = process.platform === 'win32'
   ? path.join(__dirname, '.venv', 'Scripts', 'python.exe')
   : path.join(__dirname, '.venv', 'bin', 'python');
 const python = process.env.PYTHON || (fs.existsSync(venvPython) ? venvPython : 'python');
-const port = process.env.NLP_PORT || '8000';
+const port = process.env.NLP_PORT || '8001';
 const serviceUrl = `http://127.0.0.1:${port}`;
 
 async function isCompatibleServiceRunning() {

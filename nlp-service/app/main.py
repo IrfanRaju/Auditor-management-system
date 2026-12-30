@@ -71,17 +71,20 @@ def parse_time(text: str) -> str | None:
     return None
 
 
+def find_auditor(text: str, auditors: list[Person]) -> Person | None:
+    for auditor in sorted(auditors, key=lambda item: len(item.name), reverse=True):
+        name_parts = auditor.name.split()
+        if not name_parts:
+            continue
+        pattern = r"(?<![A-Za-z0-9-])" + r"[\s-]+".join(map(re.escape, name_parts)) + r"(?![A-Za-z0-9-])"
+        if re.search(pattern, text, re.I):
+            return auditor
+    return None
+
+
 def extract_assignment(req: AssignmentRequest) -> dict[str, Any]:
     text = req.text.strip()
-    normalized_text = f" {normalize(text)} "
-    matched_auditor = next(
-        (
-            auditor
-            for auditor in sorted(req.auditors, key=lambda item: len(normalize(item.name)), reverse=True)
-            if f" {normalize(auditor.name)} " in normalized_text
-        ),
-        None,
-    )
+    matched_auditor = find_auditor(text, req.auditors)
 
     match = re.search(
         r"\b(?:to|at|in)\s+(.+?)(?=\s+(?:today|tomorrow|day\s+after\s+tomorrow|on\s+\d|at\s+\d|for\s+(?:a\s+)?(?:store|shop|branch|audit))\b|[,.]|$)",
