@@ -3,6 +3,7 @@ const Assignment = require('../models/Assignment');
 const User = require('../models/User');
 const { auth, requireAdmin } = require('../middleware/auth');
 const { wrap } = require('../utils');
+const nlpRules = require('../services/nlpRules');
 
 const NLP_URL = (process.env.NLP_SERVICE_URL || 'http://127.0.0.1:8001').replace(/\/$/, '');
 const NLP_TIMEOUT_MS = Number(process.env.NLP_TIMEOUT_MS || 12000);
@@ -50,19 +51,29 @@ async function requestNlp(path, { method = 'GET', body } = {}) {
   }
 }
 
-function sendNlpError(res, error) {
-  return res.status(error.status || 503).json({ message: error.message });
+async function withNlpFallback(path, body, fallback) {
+  if (process.env.VERCEL === '1') return fallback();
+  try {
+    return await requestNlp(path, { method: 'POST', body });
+  } catch (error) {
+    console.warn(`NLP request ${path} failed; using built-in rules: ${error.message}`);
+    return fallback();
+  }
 }
 
 router.use(auth, requireAdmin);
 
 router.get('/health', wrap(async (req, res) => {
+  if (process.env.VERCEL === '1') {
+    return res.json({ ok: true, mode: 'built-in', detail: 'Built-in NLP is active for this deployment.' });
+  }
   try {
     const detail = await requestNlp('/health');
-    res.json({ ok: !!detail.ok, detail: detail.ok ? '' : 'NLP service reported unhealthy' });
+    if (detail.ok) return res.json({ ok: true, mode: 'service', detail: '' });
   } catch (error) {
-    res.json({ ok: false, detail: error.message });
+    console.warn(`NLP health check failed; using built-in rules: ${error.message}`);
   }
+  res.json({ ok: true, mode: 'built-in', detail: 'Built-in NLP fallback is active.' });
 }));
 
 router.post('/assignment/parse', wrap(async (req, res) => {
@@ -72,18 +83,14 @@ router.post('/assignment/parse', wrap(async (req, res) => {
   }
 
   const auditors = await User.find({ role: 'auditor', active: true }).select('name').lean();
-  try {
-    const result = await requestNlp('/extract-assignment', {
-      method: 'POST',
-      body: {
-        text,
-        auditors: auditors.map((auditor) => ({ id: String(auditor._id), name: auditor.name })),
-      },
-    });
-    res.json({ ...result, sourceText: text });
-  } catch (error) {
-    sendNlpError(res, error);
-  }
+  const payload = {
+    text,
+    auditors: auditors.map((auditor) => ({ id: String(auditor._id), name: auditor.name })),
+  };
+  const result = await withNlpFallback('/extract-assignment', payload, () => (
+    nlpRules.extractAssignment(text, payload.auditors)
+  ));
+  res.json({ ...result, sourceText: text });
 }));
 
 router.post('/chat', wrap(async (req, res) => {
@@ -92,15 +99,11 @@ router.post('/chat', wrap(async (req, res) => {
     return res.status(400).json({ message: 'Enter a question between 2 and 1000 characters.' });
   }
 
-  let classified;
-  try {
-    classified = await requestNlp('/classify-question', {
-      method: 'POST',
-      body: { question },
-    });
-  } catch (error) {
-    return sendNlpError(res, error);
-  }
+  const classified = await withNlpFallback(
+    '/classify-question',
+    { question },
+    () => nlpRules.classifyQuestion(question),
+  );
 
   const intent = classified.intent || 'help';
   if (intent === 'help') {

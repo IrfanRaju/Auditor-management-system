@@ -37,7 +37,7 @@ A full-stack starter system for managing workers, daily auditor assignments, adm
 
 The server runs on `http://localhost:5000`. The NLP service runs on `http://127.0.0.1:8001`; its launcher automatically uses `nlp-service/.venv` without requiring environment activation. Set `NLP_SERVICE_URL` in `server/.env` if it runs elsewhere.
 
-The NLP service must also be deployed separately for production. Configure `NLP_SERVICE_URL` to its reachable HTTPS URL in the server environment.
+Vercel uses built-in NLP rules for assignment extraction and chat, so it does not need a separate Python service. Outside Vercel, the API can use the Python service when it is available and falls back to the same built-in rules if it is unavailable.
 
 ## Theme preferences
 Choose **Light**, **Dark**, or **Auto** from the theme selector. The choice is saved in this browser; Auto follows the operating system's appearance preference.
@@ -73,7 +73,6 @@ The repository includes Vercel configuration for the client and Express API. In 
 - `MONGODB_URI`: a production MongoDB connection string (for example, MongoDB Atlas)
 - `JWT_SECRET`: a strong, unique secret
 - `CLIENT_URL`: the deployed application origin
-- `NLP_SERVICE_URL`: the deployed NLP service URL (the Python service must be hosted separately)
 - WhatsApp variables from the setup section, if real notifications are required
 
 Configure MongoDB network access for the deployment, then deploy from the Vercel dashboard or CLI. Do not use the local MongoDB URI or commit `server/.env`.
