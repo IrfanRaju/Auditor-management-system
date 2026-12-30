@@ -4,8 +4,8 @@
   "private": true,
   "scripts": {
     "install:all": "npm install --prefix server && npm install --prefix client",
-    "dev": "concurrently -k -n server,client,nlp \"npm run dev --prefix server\" \"npm run dev --prefix client\" \"npm run dev:nlp\"",
-    "dev:nlp": "python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --app-dir nlp-service",
+    "dev": "concurrently --kill-others-on-fail -n server,client,nlp \"npm run dev --prefix server\" \"npm run dev --prefix client\" \"npm run dev:nlp\"",
+    "dev:nlp": "node nlp-service/run.js",
     "build": "npm run build --prefix client",
     "start": "npm start --prefix server"
   },

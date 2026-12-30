@@ -7,16 +7,27 @@ const { wrap } = require('../utils');
 const NLP_URL = (process.env.NLP_SERVICE_URL || 'http://127.0.0.1:8000').replace(/\/$/, '');
 const NLP_TIMEOUT_MS = Number(process.env.NLP_TIMEOUT_MS || 12000);
 
+async function fetchNlp(url, options, signal) {
+  const retryDelays = [250, 500, 1000, 1500, 2000];
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      return await fetch(url, { ...options, signal });
+    } catch (error) {
+      if (error.name === 'AbortError' || attempt >= retryDelays.length) throw error;
+      await new Promise((resolve) => setTimeout(resolve, retryDelays[attempt]));
+    }
+  }
+}
+
 async function requestNlp(path, { method = 'GET', body } = {}) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), NLP_TIMEOUT_MS);
   try {
-    const response = await fetch(`${NLP_URL}${path}`, {
+    const response = await fetchNlp(`${NLP_URL}${path}`, {
       method,
       headers: body ? { 'Content-Type': 'application/json' } : undefined,
       body: body ? JSON.stringify(body) : undefined,
-      signal: controller.signal,
-    });
+    }, controller.signal);
     const data = await response.json().catch(() => ({}));
     if (!response.ok) {
       const error = new Error(data.detail || data.message || `NLP service returned HTTP ${response.status}`);

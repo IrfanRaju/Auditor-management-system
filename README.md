@@ -27,17 +27,15 @@ A full-stack starter system for managing workers, daily auditor assignments, adm
 5. Set up the NLP service once:
    ```powershell
    python -m venv nlp-service\.venv
-   .\nlp-service\.venv\Scripts\Activate.ps1
-   pip install -r nlp-service\requirements.txt
+   .\nlp-service\.venv\Scripts\python.exe -m pip install -r nlp-service\requirements.txt
    ```
 6. Start the server, client, and NLP service:
    ```powershell
-   # Keep the NLP virtual environment activated in this terminal.
    npm run dev
    ```
 7. Open `http://localhost:5173` and select **AI Assistant** from the admin navigation.
 
-The server runs on `http://localhost:5000`. The NLP service runs on `http://127.0.0.1:8000`; set `NLP_SERVICE_URL` in `server/.env` if it runs elsewhere.
+The server runs on `http://localhost:5000`. The NLP service runs on `http://127.0.0.1:8000`; its launcher automatically uses `nlp-service/.venv` without requiring environment activation. Set `NLP_SERVICE_URL` in `server/.env` if it runs elsewhere.
 
 The NLP service must also be deployed separately for production. Configure `NLP_SERVICE_URL` to its reachable HTTPS URL in the server environment.
 
